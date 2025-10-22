@@ -1,0 +1,78 @@
+﻿Требуется реализовать контроллер для реализации контрольно-пропускного пункта. Представим что:
+приложение клиента имеет доступ к первым двум контроллерам
+приложение сотрудника имеет дополнительный доступ к третьему контроллеру
+
+1. Контроллер заявок (ApplicationsController)
+POST /applications/personal
+Подача заявки на личное посещение
+POST /applications/group
+Подача заявки на групповое посещение
+
+GET /applications/{id}
+Получение заявки уникальному коду
+GET /applications/personal/{email}
+Получение списка персональных заявок по почте заявителя
+GET /applications/group/{email}
+Получение списка групповых заявок по почте заявителя
+Возвращает: тип заявки, подразделение, дата/время, статус, причину отказа (если есть)
+
+2. Контроллер справочников (ReferenceController) 
+GET /departments
+Список подразделений 
+GET /departments/{id}/employees
+Список сотрудников указанного подразделения 
+
+3. Контроллер по отделению (ApprovalController) (Для внутреннего пользования)
+GET /approval/requests?departmentId={id}
+Получение списка заявок по отделению
+POST /approval/approve
+Подтверждение заявки 
+POST /approval/reject
+запрет заявки
+
+
+Модели данных:
+Department (отдел)
+- id: integer 
+- name: string 
+- code: string 
+
+Employee  (сотрудник)
+- id: integer 
+- full_name: string 
+- department_id: integer 
+
+Application (Заявка на посещение)
+- id: integer (PK)
+- application_type: enum ("personal", "group")
+- status: enum ("pending", "approved", "rejected")
+- rejection_reason: string (nullable, только если статус = rejected)
+- start_date: date (желаемая дата начала действия пропуска)
+- end_date: date (желаемая дата окончания)
+- purpose: string (цель посещения)
+- department_id: integer (FK → Department.id)
+- employee_id: integer (FK → Employee.id)
+- applicant_email: string (email заявителя — для идентификации без авторизации)
+- created_at: datetime
+- updated_at: datetime
+
+PersonalVisitor  (контакт для персонального посещения)
+- id: integer (PK)
+- application_id: integer (FK → Application.id, уникальный)
+- last_name: string
+- first_name: string
+- phone: string 
+- email: string 
+- organization: string (nullable)
+- birth_date: date
+- passport_series: string (4 символа)
+- passport_number: string (6 символов)
+
+GroupApplicationContact (один из контактов группового посещения)
+- id: integer (PK)
+- application_id: integer (FK → Application.id, уникальный)
+- contact_name: string (ФИО контактного лица)
+- contact_email: string 
+- contact_phone: string (nullable)
+- organization: string (nullable)
+
